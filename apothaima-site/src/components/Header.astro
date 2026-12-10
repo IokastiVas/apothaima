@@ -9,6 +9,10 @@ const links = [
   { href: '/draseis/', label: 'Δράσεις' },
   { href: '/epikoinonia/', label: 'Επικοινωνία' },
 ];
+const socials = [
+  { label: 'Instagram', href: site.instagram },
+  { label: 'Facebook', href: site.facebook || 'https://www.facebook.com/apothaima' },
+];
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 <header class="header">
@@ -21,16 +25,39 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       {links.map((l) => (
         <a href={url(l.href)} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>
       ))}
-      <a class="btn btn--primary" href={site.instagram} rel="noopener">Instagram</a>
+      <div class="social">
+        <button class="btn btn--social" type="button" aria-expanded="false" aria-controls="social-menu">
+          Social
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+        <ul class="social__menu" id="social-menu">
+          {socials.map((s) => (
+            <li><a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>
+          ))}
+        </ul>
+      </div>
     </nav>
   </div>
 </header>
 <script>
-  const btn = document.querySelector<HTMLButtonElement>('.nav-toggle');
-  const nav = document.getElementById('main-nav');
-  btn?.addEventListener('click', () => {
-    const open = nav?.classList.toggle('is-open') ?? false;
-    btn.setAttribute('aria-expanded', String(open));
-    btn.setAttribute('aria-label', open ? 'Κλείσιμο μενού' : 'Άνοιγμα μενού');
+    const social = document.querySelector<HTMLElement>('.social');
+  const sbtn = social?.querySelector<HTMLButtonElement>('.btn--social');
+  const canHover = window.matchMedia('(hover: hover) and (min-width: 861px)');
+  const setSocial = (open: boolean) => {
+    social?.classList.toggle('is-open', open);
+    sbtn?.setAttribute('aria-expanded', String(open));
+  };
+  sbtn?.addEventListener('click', (e) => {
+    // κλικ με ποντίκι σε desktop: μένει ανοιχτό. Πληκτρολόγιο / κινητό: toggle
+    if (canHover.matches && (e as MouseEvent).detail > 0) setSocial(true);
+    else setSocial(!social?.classList.contains('is-open'));
+  });
+  social?.addEventListener('mouseenter', () => { if (canHover.matches) setSocial(true); });
+  social?.addEventListener('mouseleave', () => { if (canHover.matches) setSocial(false); });
+  document.addEventListener('click', (e) => {
+    if (social && !social.contains(e.target as Node)) setSocial(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { setSocial(false); sbtn?.focus(); }
   });
 </script>

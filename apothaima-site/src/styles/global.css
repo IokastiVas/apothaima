@@ -444,3 +444,54 @@ body { background: var(--paper); }
 .split .eyebrow {
   font-size: 20px;
 }
+/* ===== Social dropdown ===== */
+.social { position: relative; margin-left: 8px; }
+.nav .social .btn { margin-left: 0; }
+.btn--social {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  gap: 8px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn--social:hover,
+.social.is-open .btn--social { background: var(--ink); color: #fff; transform: none; }
+.btn--social svg { transition: transform .25s; }
+.social.is-open .btn--social svg { transform: rotate(180deg); } /* το βελάκι γυρίζει ^ */
+
+.social__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  min-width: 200px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 18px;
+  z-index: 30;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -6px;
+  transition: opacity .2s, translate .2s, visibility .2s;
+}
+/* γέφυρα, ώστε να μη χάνεται το hover στο κενό ανάμεσα στο κουμπί και στο μενού */
+.social__menu::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.social.is-open .social__menu { opacity: 1; visibility: visible; translate: 0 0; }
+
+.social__menu li + li { border-top: 1px solid var(--beige-2); } /* οριζόντια γραμμή ανάμεσα */
+.nav .social__menu a { display: block; padding: 12px 16px; border-radius: 10px; font-weight: 600; }
+.nav .social__menu a:hover { background: var(--paper-2); color: var(--red); }
+
+@media (max-width: 860px) {
+  .social { margin: 8px 0 0; }
+  .nav .social .btn { width: 100%; }
+  .social__menu { position: static; display: none; opacity: 1; visibility: visible; translate: none; margin-top: 8px; }
+  .social__menu::before { display: none; }
+  .social.is-open .social__menu { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .social__menu, .btn--social svg { transition: none; }
+}
