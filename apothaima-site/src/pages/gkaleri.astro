@@ -1,0 +1,123 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import crowd from '../assets/placeholders/crowd-1.jpg';
+import hall from '../assets/placeholders/hall-1.jpg';
+
+// Οι φωτογραφίες σου: ρίξε τες στο src/assets/gallery/
+const photoMods = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/gallery/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}',
+  { eager: true }
+);
+// Βίντεο mp4: ρίξε τα στο src/assets/gallery/videos/
+const videoUrls = Object.values(
+  import.meta.glob<string>('../assets/gallery/videos/*.mp4', { eager: true, query: '?url', import: 'default' })
+);
+// Βίντεο YouTube: γράψε εδώ τα ids, π.χ. ['abc123XYZ00']
+const youtube: string[] = [];
+
+const found = Object.values(photoMods).map((m) => m.default);
+const list = found.length ? found : [crowd, hall, crowd, hall, crowd, hall];
+const photos = await Promise.all(
+  list.map(async (src, i) => ({
+    src,
+    full: (await getImage({ src, width: 1600 })).src,
+    alt: `Φωτογραφία ${i + 1} από δράσεις του ΑΠΟΘΑΙΜΑ`,
+  }))
+);
+const hasVideos = videoUrls.length > 0 || youtube.length > 0;
+---
+<Base title="Γκαλερί" description="Φωτογραφίες και βίντεο από τις δράσεις του ΑΠΟΘΑΙΜΑ.">
+  <section class="page-head">
+    <div class="container">
+      <span class="eyebrow">Γκαλερί</span>
+      <h1>Στιγμές από τις δράσεις μας</h1>
+      <p class="lead">Φωτογραφίες και βίντεο από αιμοδοσίες, εκδηλώσεις και ανθρώπους που έγιναν κομμάτι της κοινότητας.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="stack" style="gap:10px">
+          <span class="eyebrow">Φωτογραφίες</span>
+          <h2 class="h2">Από κοντά</h2>
+        </div>
+      </div>
+      <div class="gallery">
+        {photos.map((p) => (
+          <button type="button" data-full={p.full} data-alt={p.alt}>
+            <Image src={p.src} alt={p.alt} width={600} />
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--beige">
+    <div class="container">
+      <div class="section-head">
+        <div class="stack" style="gap:10px">
+          <span class="eyebrow">Βίντεο</span>
+          <h2 class="h2">Σε κίνηση</h2>
+        </div>
+      </div>
+      {hasVideos ? (
+        <div class="videos">
+          {videoUrls.map((v) => <video controls preload="metadata" playsinline src={v}></video>)}
+          {youtube.map((id) => (
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${id}`}
+              title="Βίντεο του ΑΠΟΘΑΙΜΑ"
+              loading="lazy"
+              allowfullscreen
+            ></iframe>
+          ))}
+        </div>
+      ) : (
+        <div class="videos">
+          {[1, 2, 3].map(() => (
+            <div class="video-ph" aria-hidden="true">
+              <svg width="56" height="56" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+              <span>Σύντομα βίντεο</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <dialog class="lightbox" aria-label="Προβολή φωτογραφίας">
+    <div class="lightbox__inner">
+      <img src="" alt="" />
+    </div>
+    <button class="lightbox__btn lightbox__close" type="button" aria-label="Κλείσιμο">×</button>
+    <button class="lightbox__btn lightbox__prev" type="button" aria-label="Προηγούμενη">‹</button>
+    <button class="lightbox__btn lightbox__next" type="button" aria-label="Επόμενη">›</button>
+  </dialog>
+</Base>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('.lightbox');
+  const img = dlg?.querySelector<HTMLImageElement>('img');
+  const items = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery button'));
+  let i = 0;
+  const show = (n: number) => {
+    if (!img || !items.length) return;
+    i = (n + items.length) % items.length;
+    img.src = items[i].dataset.full ?? '';
+    img.alt = items[i].dataset.alt ?? '';
+  };
+  items.forEach((b, n) => b.addEventListener('click', () => { show(n); dlg?.showModal(); }));
+  dlg?.querySelector('.lightbox__close')?.addEventListener('click', () => dlg.close());
+  dlg?.querySelector('.lightbox__prev')?.addEventListener('click', () => show(i - 1));
+  dlg?.querySelector('.lightbox__next')?.addEventListener('click', () => show(i + 1));
+  dlg?.querySelector('.lightbox__inner')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) dlg.close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!dlg?.open) return;
+    if (e.key === 'ArrowLeft') show(i - 1);
+    if (e.key === 'ArrowRight') show(i + 1);
+  });
+</script>
