@@ -551,3 +551,7 @@ body { background: var(--paper); }
 }
 .video-ph:nth-child(2) { background: var(--sun); color: var(--ink); }
 .video-ph:nth-child(3) { background: var(--blush); color: var(--red-dark); }
+/* ===== Λογότυπο ===== */
+.logo__img { height: 52px; width: auto; }
+.footer .logo__img { height: 60px; }
+@media (max-width: 860px) { .logo__img { height: 44px; } }
