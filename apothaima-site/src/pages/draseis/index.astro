@@ -11,10 +11,21 @@ const years = groupByYear(past);
     <div class="container">
       <span class="eyebrow">Οι δράσεις μας</span>
       <h1>Από το 2021 μέχρι σήμερα</h1>
-      <p class="lead">Αιμοδοσίες, ενημέρωση για τη δωρεά μυελού των οστών και δράσεις αλληλεγγύης, μαζί με συνεργάτες και εθελοντές.</p>
+      <p class="lead">Διοργανώνουμε αιμοδοσίες, κάνουμε δράσεις ενημέρωσης και συμμετέχουμε σε δράσεις άλλων οργανισμών. Η προσφορά είναι πιο όμορφη όταν γίνεται μαζί!</p>
     </div>
   </section>
   <section class="container" style="padding-top:56px">
+    <div class="event-search">
+      <label for="event-search">Βρες αυτό που ψάχνεις </label>
+      <div class="event-search__field">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <circle cx="10.8" cy="10.8" r="6.8" />
+          <path d="m16 16 4.2 4.2" />
+        </svg>
+        <input id="event-search" type="search" placeholder="π.χ. αιμοδοσία, τρέξιμο ή Πειραιάς" autocomplete="off" />
+      </div>
+      <p class="event-search__status" aria-live="polite"></p>
+    </div>
     <NextEvent next={next} />
     {upcoming.length > 1 && (
       <div class="cards" style="margin-top:24px">{upcoming.slice(1).map((d) => <DrasiCard drasi={d} />)}</div>
@@ -29,3 +40,104 @@ const years = groupByYear(past);
     ))}
   </section>
 </Base>
+
+<script>
+  const searchInput = document.querySelector<HTMLInputElement>('#event-search');
+  const searchStatus = document.querySelector<HTMLElement>('.event-search__status');
+
+  if (searchInput && searchStatus) {
+    const events = Array.from(document.querySelectorAll<HTMLElement>('.card, .next:not(.next--empty)'));
+    const yearGroups = Array.from(document.querySelectorAll<HTMLElement>('.year'));
+    const normalize = (value: string) =>
+      value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+
+    searchInput.addEventListener('input', () => {
+      const query = normalize(searchInput.value.trim());
+      let matches = 0;
+
+      for (const event of events) {
+        const isMatch = !query || normalize(event.textContent ?? '').includes(query);
+        event.classList.toggle('search-hidden', !isMatch);
+        if (isMatch) matches++;
+      }
+
+      for (const group of yearGroups) {
+        group.classList.toggle(
+          'search-hidden',
+          Boolean(query) && !group.querySelector('.card:not(.search-hidden)'),
+        );
+      }
+
+      searchStatus.textContent = query
+        ? matches === 0
+          ? 'Δεν βρέθηκαν δράσεις.'
+          : `Βρέθηκαν ${matches} ${matches === 1 ? 'δράση' : 'δράσεις'}.`
+        : '';
+    });
+  }
+</script>
+
+<style>
+  .event-search {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .event-search label {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .event-search__field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 18px 0 15px;
+    border: 1px solid #d9cec5;
+    border-left: 4px solid #f2c94c;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(31, 26, 23, .08);
+    transition: border-color .15s, box-shadow .15s;
+  }
+
+  .event-search__field:focus-within {
+    border-color: var(--red);
+    border-left-color: #f2c94c;
+    box-shadow: 0 0 0 3px rgba(179, 38, 30, .12), 0 6px 18px rgba(31, 26, 23, .1);
+  }
+
+  .event-search__field svg {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    stroke: var(--red);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .event-search__field input {
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 0;
+    border: 0;
+    outline: 0;
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .event-search__field input::placeholder {
+    color: var(--ink-3);
+    opacity: .8;
+  }
+
+  .event-search__status {
+    min-height: 1.6em;
+    color: var(--ink-2);
+  }
+
+  .search-hidden {
+    display: none !important;
+  }
+</style>

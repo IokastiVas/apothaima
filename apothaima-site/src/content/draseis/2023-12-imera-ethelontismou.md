@@ -4,6 +4,7 @@ shortTitle: "Διεθνής Ημέρα Εθελοντισμού"
 startDate: 2023-12-05
 type: "Συμμετοχή σε εκδήλωση"
 tag: allileggyi
+tags: ["Εθελοντισμός", "Ενημέρωση"]
 location: "Δημοτικό Θέατρο Πειραιά"
 partners: "Humanity Greece"
 cover: ../../assets/placeholders/crowd-1.jpg

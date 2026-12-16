@@ -7,6 +7,10 @@ const MONTHS_SHORT = ['ΙΑΝ','ΦΕΒ','ΜΑΡ','ΑΠΡ','ΜΑΪ','ΙΟΥΝ','�
 
 export const TAG_LABEL: Record<string, string> = { aimodosia: 'Αιμοδοσία', allileggyi: 'Αλληλεγγύη' };
 
+export function topicTags(d: Drasi) {
+  return d.data.tags.length > 0 ? d.data.tags : [TAG_LABEL[d.data.tag]];
+}
+
 /** Όλες οι δράσεις, νεότερες πρώτα. */
 export async function getDraseis(): Promise<Drasi[]> {
   const all = await getCollection('draseis');

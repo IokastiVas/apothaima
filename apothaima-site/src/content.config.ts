@@ -12,6 +12,7 @@ const draseis = defineCollection({
       endDate: z.coerce.date().optional(),
       type: z.string(),
       tag: z.enum(['aimodosia', 'allileggyi']),
+      tags: z.array(z.string()).default([]),
       location: z.string(),
       partners: z.string().optional(),
       cover: image().optional(),

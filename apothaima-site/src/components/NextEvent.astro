@@ -1,10 +1,11 @@
 ---
-import { type Drasi, dayMonth, cardTitle, formatDate } from '../lib/draseis';
+import { type Drasi, dayMonth, cardTitle, formatDate, topicTags } from '../lib/draseis';
 import { url } from '../lib/url';
 import site from '../data/site.json';
 interface Props { next: Drasi | null; }
 const { next } = Astro.props;
 const dm = next ? dayMonth(next) : null;
+const tags = next ? topicTags(next) : [];
 ---
 {next && dm ? (
   <div class="next">
@@ -16,6 +17,7 @@ const dm = next ? dayMonth(next) : null;
       <span class="eyebrow eyebrow--light">Επόμενη δράση</span>
       <h2>{cardTitle(next)}</h2>
       <p>{formatDate(next)} · {next.data.location}</p>
+      <div class="tags">{tags.map((tag) => <span class="tag">{tag}</span>)}</div>
     </div>
     <a class="btn btn--light" href={url(`/draseis/${next.id}/`)}>Περισσότερα</a>
   </div>
@@ -26,6 +28,9 @@ const dm = next ? dayMonth(next) : null;
       <h2>Ετοιμάζουμε την επόμενη δράση μας.</h2>
       <p>Ακολούθησέ μας για να μάθεις πρώτος πότε και πού.</p>
     </div>
-    <a class="btn btn--light" href={site.instagram} rel="noopener">Ακολούθησέ μας στο Instagram</a>
+    <div class="btn-row">
+      <a class="btn btn--light" href={site.instagram} rel="noopener">Instagram</a>
+      <a class="btn btn--light" href={site.facebook} rel="noopener">Facebook</a>
+    </div>
   </div>
 )}

@@ -4,6 +4,7 @@ shortTitle: "Συμμετοχή στο Race for the Cure"
 startDate: 2026-10-04
 type: "Συμμετοχή και υποστήριξη δράσης άλλου φορέα"
 tag: allileggyi
+tags: ["Τρέξιμο", "Αλληλεγγύη", "Καρκίνος του μαστού"]
 location: "Πεδίον του Άρεως, Αθήνα"
 partners: "Race for the Cure / Άλμα Ζωής"
 cover: ../../assets/images/race2026-2.jpeg

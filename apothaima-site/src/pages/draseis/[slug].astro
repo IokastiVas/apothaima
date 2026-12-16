@@ -2,7 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { getDraseis, formatDate, altFor, TAG_LABEL, type Drasi } from '../../lib/draseis';
+import { getDraseis, formatDate, altFor, topicTags, type Drasi } from '../../lib/draseis';
 import { url } from '../../lib/url';
 import site from '../../data/site.json';
 
@@ -17,6 +17,7 @@ interface Props { drasi: Drasi; newer: Drasi | null; older: Drasi | null; }
 const { drasi, newer, older } = Astro.props;
 const { Content } = await render(drasi);
 const d = drasi.data;
+const tags = topicTags(drasi);
 const photos = d.gallery.length ? d.gallery : d.cover ? [d.cover] : [];
 const big = await Promise.all(photos.map((p) => getImage({ src: p, width: 1600 })));
 const og = d.cover ? await getImage({ src: d.cover, width: 1200, format: 'jpeg' }) : null;
@@ -39,7 +40,7 @@ const jsonLd = {
     <div class="container">
       <a class="link-arrow" href={url('/draseis/')}>← Όλες οι δράσεις</a>
       <h1>{d.title}</h1>
-      <span class="tag">{TAG_LABEL[d.tag]}</span>
+      <div class="tags">{tags.map((tag) => <span class="tag">{tag}</span>)}</div>
       <dl class="drasi-meta">
         <div><dt>Ημερομηνία</dt><dd>{formatDate(drasi)}</dd></div>
         <div><dt>Χώρος</dt><dd>{d.location}</dd></div>

@@ -4,6 +4,7 @@ shortTitle: "Νερό για τους πυροσβέστες"
 startDate: 2026-08-05
 type: "Προσφορά ειδών πρώτης ανάγκης"
 tag: allileggyi
+tags: ["Αλληλεγγύη", "Προσφορά", "Πυροσβέστες"]
 location: "Παράδοση στα γραφεία της ομάδας Piraeus TeamUp, Πλατεία Κοραή, Πειραιάς"
 partners: "Piraeus TeamUp και εθελοντές πυροσβέστες"
 cover: ../../assets/images/neropirosvestis.jpeg

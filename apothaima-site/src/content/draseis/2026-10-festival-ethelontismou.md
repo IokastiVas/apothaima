@@ -4,6 +4,7 @@ shortTitle: "1ο Φεστιβάλ Εθελοντισμού Περιφέρεια�
 startDate: 2026-10-24
 type: "Συμμετοχή σε φεστιβάλ / ενημέρωση κοινού"
 tag: allileggyi
+tags: ["Εθελοντισμός", "Ενημέρωση"]
 location: "Κλειστό Γήπεδο Παλαιού Φαλήρου - Tae Kwon Do"
 partners: "Περιφέρεια Αττικής"
 cover: ../../assets/images/festival2026-1.jpeg
