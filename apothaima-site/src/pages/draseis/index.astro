@@ -2,9 +2,19 @@
 import Base from '../../layouts/Base.astro';
 import NextEvent from '../../components/NextEvent.astro';
 import DrasiCard from '../../components/DrasiCard.astro';
-import { splitDraseis, groupByYear } from '../../lib/draseis';
+import { splitDraseis } from '../../lib/draseis';
+
 const { next, upcoming, past } = await splitDraseis();
-const years = groupByYear(past);
+
+const isAimodosia = (d: any) =>
+  d.data?.tag === 'aimodosia' ||
+  /αιμοδοσ/i.test(d.data?.title ?? '') ||
+  /αιμοδοσ/i.test(d.data?.type ?? '');
+
+const categories = [
+  { title: 'Οι δράσεις μας', list: past.filter(isAimodosia) },
+  { title: 'Οι συμμετοχές μας', list: past.filter((d) => !isAimodosia(d)) },
+].filter((group) => group.list.length > 0);
 ---
 <Base title="Δράσεις" description="Όλες οι εθελοντικές αιμοδοσίες και δράσεις αλληλεγγύης του ΑΠΟΘΑΙΜΑ από το 2021 μέχρι σήμερα.">
   <section class="page-head">
@@ -32,9 +42,9 @@ const years = groupByYear(past);
     )}
   </section>
   <section class="container" style="padding-bottom:88px">
-    {years.map(([year, list]) => (
+    {categories.map(({ title, list }) => (
       <div class="year">
-        <div class="year__head"><h2>{year}</h2></div>
+        <div class="year__head"><h2>{title}</h2></div>
         <div class="cards">{list.map((d) => <DrasiCard drasi={d} />)}</div>
       </div>
     ))}
