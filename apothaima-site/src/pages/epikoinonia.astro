@@ -7,7 +7,49 @@ import site from '../data/site.json';
     <div class="container">
       <span class="eyebrow">Επικοινωνία</span>
       <h1>Μίλα μαζί μας</h1>
-      <p class="lead">Θέλεις να συμμετάσχεις σε μια δράση, να γίνεις εθελοντής ή να συνεργαστούμε; Στείλε μας.</p>
+      <p class="lead">Θέλεις να συμμετάσχεις σε μια δράση, να γίνεις εθελοντής ή να συνεργαστούμε; Επικοινώνησε μαζί μας.</p>
+    </div>
+  </section>
+  <section class="section section--beige contact-form-section">
+    <div class="container">
+     <div class="contact-form__box">
+      <span class="eyebrow">Φόρμα επικοινωνίας</span>
+      <h2 class="contact-form__title">Στείλε μας μήνυμα</h2>
+      <form class="contact-form" id="contact-form" action={`https://formsubmit.co/${site.email}`} method="POST" novalidate>
+        <input type="hidden" name="_subject" value="Νέο μήνυμα από το apothaima.gr" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="text" name="_honey" class="contact-form__honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="contact-form__row">
+          <label class="contact-form__field">
+            <span>Ονοματεπώνυμο *</span>
+            <input type="text" name="name" required minlength="3" autocomplete="name" />
+            <small class="contact-form__error"></small>
+          </label>
+          <label class="contact-form__field">
+            <span>Email *</span>
+            <input type="email" name="email" required autocomplete="email" />
+            <small class="contact-form__error"></small>
+          </label>
+        </div>
+        <label class="contact-form__field">
+          <span>Θέμα *</span>
+          <input type="text" name="subject" required minlength="3" />
+          <small class="contact-form__error"></small>
+        </label>
+        <label class="contact-form__field">
+          <span>Μήνυμα *</span>
+          <textarea name="message" rows="6" required minlength="10"></textarea>
+          <small class="contact-form__error"></small>
+        </label>
+
+        <div class="contact-form__actions">
+          <button type="submit" class="btn btn--primary">Αποστολή</button>
+          <p class="contact-form__status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+     </div>
     </div>
   </section>
   <section class="section">
@@ -19,3 +61,89 @@ import site from '../data/site.json';
     </div>
   </section>
 </Base>
+
+<style>
+  .contact-form-section { padding-top: 8px; }
+  .contact-form__box {
+    max-width: 760px; margin: 0 auto; background: #fff;
+    border: 2px solid var(--ink); border-radius: var(--radius); padding: clamp(24px, 5vw, 48px);
+  }
+  .contact-form__title { font-size: clamp(28px, 4vw, 40px); margin: 10px 0 32px; }
+  .contact-form { display: flex; flex-direction: column; gap: 20px; }
+  .contact-form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .contact-form__field { display: flex; flex-direction: column; gap: 8px; font-weight: 600; font-size: 15px; }
+  .contact-form input, .contact-form textarea {
+    font: inherit; font-weight: 400; font-size: 17px; color: var(--ink);
+    background: #fff; border: 1.5px solid var(--ink); border-radius: 14px; padding: 12px 16px; width: 100%;
+  }
+  .contact-form textarea { resize: vertical; min-height: 140px; }
+  .contact-form input:focus-visible, .contact-form textarea:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  .contact-form [aria-invalid="true"] { border-color: var(--red); }
+  .contact-form__error { color: var(--red); font-weight: 500; font-size: 14px; min-height: 1em; }
+  .contact-form__honey { position: absolute; left: -9999px; }
+  .contact-form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .contact-form button { cursor: pointer; font-family: inherit; }
+  .contact-form button:disabled { opacity: .6; cursor: wait; }
+  .contact-form__status { font-weight: 600; }
+  .contact-form__status.is-success { color: #1e7a3a; }
+  .contact-form__status.is-error { color: var(--red); }
+</style>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  if (form) {
+    const status = form.querySelector('.contact-form__status') as HTMLElement;
+    const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required], textarea[required]');
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    const check = (el: HTMLInputElement | HTMLTextAreaElement) => {
+      const v = el.value.trim();
+      const min = Number(el.getAttribute('minlength') || 0);
+      let msg = '';
+      if (!v) msg = 'Το πεδίο είναι υποχρεωτικό.';
+      else if (el.type === 'email' && !emailRe.test(v)) msg = 'Συμπλήρωσε ένα έγκυρο email.';
+      else if (v.length < min) msg = `Χρειάζονται τουλάχιστον ${min} χαρακτήρες.`;
+      const err = el.parentElement?.querySelector('.contact-form__error');
+      if (err) err.textContent = msg;
+      el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      return !msg;
+    };
+
+    fields.forEach((el) => el.addEventListener('blur', () => check(el)));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = '';
+      status.className = 'contact-form__status';
+
+      const results = Array.from(fields).map(check);
+      if (results.includes(false)) {
+        (Array.from(fields).find((el) => el.getAttribute('aria-invalid') === 'true'))?.focus();
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = 'Αποστολή…';
+      try {
+        const res = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === 'false' || data.success === false) throw new Error();
+        form.reset();
+        fields.forEach((el) => el.removeAttribute('aria-invalid'));
+        status.textContent = 'Ευχαριστούμε! Το μήνυμά σου στάλθηκε. Θα επικοινωνήσουμε σύντομα μαζί σου.';
+        status.classList.add('is-success');
+      } catch {
+        status.textContent = 'Κάτι πήγε στραβά και το μήνυμα δεν στάλθηκε. Δοκίμασε ξανά ή στείλε μας απευθείας email.';
+        status.classList.add('is-error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Αποστολή';
+      }
+    });
+  }
+</script>
