@@ -555,3 +555,17 @@ body { background: var(--paper); }
 .logo__img { height: 52px; width: auto; }
 .footer .logo__img { height: 60px; }
 @media (max-width: 860px) { .logo__img { height: 44px; } }
+/* ===== Social dropdown: κεντραρισμένο κάτω από το κουμπί ===== */
+.social__menu {
+  --w: 160px;
+  width: var(--w);
+  min-width: 0;
+  left: 50%;
+  right: auto;
+  margin-left: calc(var(--w) / -2);
+}
+.nav .social__menu a { text-align: center; padding: 12px 20px; }
+
+@media (max-width: 600px) {
+  .social__menu { width: auto; left: auto; margin-left: 0; }
+}

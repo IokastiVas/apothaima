@@ -6,12 +6,15 @@ import hall from '../assets/placeholders/hall-1.jpg';
 
 // Οι φωτογραφίες σου: ρίξε τες στο src/assets/gallery/
 const photoMods = import.meta.glob<{ default: ImageMetadata }>(
-  '../assets/gallery/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}',
+  [
+    '../assets/images/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
+    '!../assets/images/logo*',
+  ],
   { eager: true }
 );
-// Βίντεο mp4: ρίξε τα στο src/assets/gallery/videos/
+// Βίντεο: ψάχνει σε όλους τους υποφακέλους του src/assets/images/
 const videoUrls = Object.values(
-  import.meta.glob<string>('../assets/gallery/videos/*.mp4', { eager: true, query: '?url', import: 'default' })
+  import.meta.glob<string>('../assets/images/**/*.{mp4,MP4,webm,mov,MOV}', { eager: true, query: '?url', import: 'default' })
 );
 // Βίντεο YouTube: γράψε εδώ τα ids, π.χ. ['abc123XYZ00']
 const youtube: string[] = [];
